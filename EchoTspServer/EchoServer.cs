@@ -15,15 +15,16 @@ namespace EchoServer
         private readonly ILogger _logger;
         private readonly IClientWrapperFactory _clientFactory;
         private readonly Func<IPAddress, int, ITcpListenerWrapper> _listenerFactory;
+        private bool _disposed = false;
 
-        private ITcpListenerWrapper _listener;
-        private CancellationTokenSource _cancellationTokenSource;
+        private ITcpListenerWrapper? _listener;
+        private readonly CancellationTokenSource _cancellationTokenSource;
 
         public bool IsRunning { get; private set; }
 
-        public EchoServer(int port, ILogger logger = null,
-            IClientWrapperFactory clientFactory = null,
-            Func<IPAddress, int, ITcpListenerWrapper> listenerFactory = null)
+        public EchoServer(int port, ILogger? logger = null,
+            IClientWrapperFactory? clientFactory = null,
+            Func<IPAddress, int, ITcpListenerWrapper>? listenerFactory = null)
         {
             _port = port;
             _logger = logger ?? new ConsoleLogger();
@@ -101,10 +102,24 @@ namespace EchoServer
             _logger.Log("Server stopped.");
         }
 
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    Stop();
+                    _cancellationTokenSource?.Dispose();
+                }
+
+                _disposed = true;
+            }
+        }
+
         public void Dispose()
         {
-            Stop();
-            _cancellationTokenSource?.Dispose();
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
     }
 }
