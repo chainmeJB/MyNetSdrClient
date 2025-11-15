@@ -1,6 +1,8 @@
 ﻿using Moq;
 using NetSdrClientApp;
 using NetSdrClientApp.Networking;
+using NUnit.Framework;
+using System.Net;
 
 namespace NetSdrClientAppTests;
 
@@ -145,6 +147,35 @@ public class NetSdrClientTests
         _tcpMock.Verify(tcp => tcp.SendMessageAsync(It.Is<byte[]>(b => b.Length > 0)), Times.AtLeastOnce);
     }
 
+    [Test]
+    public void GetHashCode_SamePort_ReturnsSameHash()
+    {
+        // Arrange
+        var wrapper1 = new UdpClientWrapper(8080);
+        var wrapper2 = new UdpClientWrapper(8080);
+
+        // Act
+        var hash1 = wrapper1.GetHashCode();
+        var hash2 = wrapper2.GetHashCode();
+
+        // Assert
+        Assert.That(hash2, Is.EqualTo(hash1));
+    }
+
+    [Test]
+    public void GetHashCode_DifferentPort_ReturnsDifferentHash()
+    {
+        // Arrange
+        var wrapper1 = new UdpClientWrapper(8080);
+        var wrapper2 = new UdpClientWrapper(8081);
+
+        // Act
+        var hash1 = wrapper1.GetHashCode();
+        var hash2 = wrapper2.GetHashCode();
+
+        // Assert
+        Assert.That(hash2, Is.Not.EqualTo(hash1));
+    }
 
     //TODO: cover the rest of the NetSdrClient code here
 }
