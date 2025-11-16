@@ -35,6 +35,7 @@ namespace EchoServer
                 logger.Log("Press 'q' to quit...");
                 while (readKeyFunc(true).Key != ConsoleKey.Q)
                 {
+                    await Task.Delay(10);
                 }
 
                 sender.StopSending();
