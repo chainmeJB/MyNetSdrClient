@@ -17,10 +17,11 @@ namespace EchoServer
         private readonly ILogger _logger;
         private readonly UdpClient _udpClient;
         private readonly RandomNumberGenerator _random;
-        private Timer _timer;
+        private Timer? _timer;
         private ushort _sequenceNumber = 0;
+        private bool _disposed = false;
 
-        public UdpTimedSender(string host, int port, ILogger logger = null)
+        public UdpTimedSender(string host, int port, ILogger? logger = null)
         {
             _host = host;
             _port = port;
@@ -37,7 +38,7 @@ namespace EchoServer
             _timer = new Timer(SendMessageCallback, null, 0, intervalMilliseconds);
         }
 
-        private void SendMessageCallback(object state)
+        private void SendMessageCallback(object? state)
         {
             try
             {
@@ -61,7 +62,7 @@ namespace EchoServer
             }
         }
 
-        private byte[] CombineArrays(params byte[][] arrays)
+        private static byte[] CombineArrays(params byte[][] arrays)
         {
             int totalLength = 0;
             foreach (var arr in arrays)
@@ -83,11 +84,25 @@ namespace EchoServer
             _timer = null;
         }
 
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!_disposed)
+            {
+                if (disposing)
+                {
+                    StopSending();
+                    _udpClient?.Dispose();
+                    _random?.Dispose();
+                }
+
+                _disposed = true;
+            }
+        }
+
         public void Dispose()
         {
-            StopSending();
-            _udpClient?.Dispose();
-            _random?.Dispose();
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
         }
     }
 }
